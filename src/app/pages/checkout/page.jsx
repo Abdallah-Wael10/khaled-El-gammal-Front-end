@@ -14,6 +14,7 @@ import { useGetShippingQuery } from "@/app/features/Api/ShippingApi";
 import { motion } from "motion/react";
 import { fadeUp, scaleTap, staggerContainer, staggerItem } from "@/app/lib/motion";
 import { getSellingPrice, hasDiscount } from "@/app/utils/pricing";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 
 const fieldGroups = [
   [
@@ -222,7 +223,7 @@ const CheckOut = () => {
                       cart.map((item) => (
                         <div key={item.id} className="grid grid-cols-[70px_1fr_auto] items-center gap-3 border-b border-[#ead9a5] pb-4">
                           <Image
-                            src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.mainImage}`}
+                            src={getUploadImageUrl(item.mainImage)}
                             alt={item.title}
                             width={70}
                             height={70}

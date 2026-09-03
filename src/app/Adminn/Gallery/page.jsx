@@ -24,6 +24,7 @@ import {
   adminInputClass,
 } from "@/app/components/Admin/AdminComponents";
 import { useRequireAdmin } from "@/app/hooks/useRequireAdmin";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 
 const GalleryAdmin = () => {
   const { checking } = useRequireAdmin();
@@ -113,7 +114,7 @@ const GalleryAdmin = () => {
               >
                 <div className="relative aspect-[4/3] bg-[#f2ead7]">
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.image}`}
+                    src={getUploadImageUrl(item.image)}
                     alt={item.title || "Gallery image"}
                     fill
                     sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw"

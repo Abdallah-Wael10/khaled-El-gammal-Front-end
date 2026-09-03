@@ -20,6 +20,7 @@ import {
   adminThClass,
   adminTableClass,
 } from "@/app/components/Admin/AdminComponents";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 
 function formatSubmittedAt(value) {
   if (!value) return "-";
@@ -180,7 +181,7 @@ export function AdminRequestsManager({
                     {selectedLead[imageField].map((img, index) => (
                       <Image
                         key={`${img}-${index}`}
-                        src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${img}`}
+                        src={getUploadImageUrl(img)}
                         width={128}
                         height={96}
                         alt={`${kind} reference ${index + 1}`}
@@ -217,7 +218,7 @@ function ImageStrip({ images }) {
       {images.slice(0, 3).map((img, index) => (
         <Image
           key={`${img}-${index}`}
-          src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${img}`}
+          src={getUploadImageUrl(img)}
           width={36}
           height={36}
           alt=""

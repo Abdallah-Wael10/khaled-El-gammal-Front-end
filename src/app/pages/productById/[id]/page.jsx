@@ -1,4 +1,5 @@
 import ProductClient from "./ProductClient";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 
 export async function generateMetadata(props) {
   let params = props.params;
@@ -23,7 +24,7 @@ export async function generateMetadata(props) {
       url: `http://localhost:3000/pages/productById/${params.id}`,
       images: [
         {
-          url: `${process.env.NEXT_PUBLIC_API_URL}/uploads/${product.mainImage}`,
+          url: getUploadImageUrl(product.mainImage),
           width: 1200,
           height: 630,
           alt: product.title,
@@ -35,7 +36,7 @@ export async function generateMetadata(props) {
       card: "summary_large_image",
       title: `${product.title} | Khaled El Gamal`,
       description: product.description || "Discover unique handmade Egyptian art.",
-      images: [`${process.env.NEXT_PUBLIC_API_URL}/uploads/${product.mainImage}`],
+      images: [getUploadImageUrl(product.mainImage)],
     },
   };
 }

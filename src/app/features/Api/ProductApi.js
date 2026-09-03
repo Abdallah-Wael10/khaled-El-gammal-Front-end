@@ -67,7 +67,7 @@ export const productApi = createApi({
         const formData = new FormData();
         formData.append("image", image);
         return {
-          url: `/${id}/images/${imageName}`,
+          url: `/${id}/images?image=${encodeURIComponent(imageName)}`,
           method: "PUT",
           body: formData,
           headers: {
@@ -79,7 +79,7 @@ export const productApi = createApi({
     }),
     deleteProductImage: builder.mutation({
       query: ({ id, imageName }) => ({
-        url: `/${id}/images/${imageName}`,
+        url: `/${id}/images?image=${encodeURIComponent(imageName)}`,
         method: "DELETE",
         headers: {
           Authorization: `Bearer ${getAuthToken()}`,

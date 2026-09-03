@@ -3,6 +3,11 @@
 function getUploadRemotePatterns() {
   const patterns = [
     {
+      protocol: "https",
+      hostname: "res.cloudinary.com",
+      pathname: "/**",
+    },
+    {
       protocol: "http",
       hostname: "localhost",
       port: "5000",

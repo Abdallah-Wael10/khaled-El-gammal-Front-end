@@ -22,6 +22,7 @@ import {
   adminTableClass,
 } from "@/app/components/Admin/AdminComponents";
 import { useRequireAdmin } from "@/app/hooks/useRequireAdmin";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 import {
   ORDER_STATUSES,
   ORDER_STATUS_META,
@@ -282,7 +283,7 @@ const Orders = () => {
                   selectedOrder.items.map((item, index) => (
                     <div key={`${item.title}-${index}`} className="flex gap-3 rounded-lg border border-[#eee2c9] p-3">
                       <Image
-                        src={item.mainImage ? `${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.mainImage}` : "/no-image.png"}
+                        src={item.mainImage ? getUploadImageUrl(item.mainImage) : "/no-image.png"}
                         alt={item.title || "Product"}
                         width={92}
                         height={72}

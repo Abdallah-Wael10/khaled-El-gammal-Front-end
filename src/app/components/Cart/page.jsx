@@ -10,6 +10,7 @@ import goldKey from "./images/goldkey.svg";
 import { useGetShippingQuery } from "@/app/features/Api/ShippingApi";
 import { drawerSlide, fadeIn, scaleTap, staggerContainer, staggerItem } from "@/app/lib/motion";
 import { getSellingPrice, hasDiscount } from "@/app/utils/pricing";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 
 const Cart = () => {
   const dispatch = useDispatch();
@@ -126,7 +127,7 @@ const Cart = () => {
                       >
                         <div className="aspect-square overflow-hidden rounded-xl border border-[#ead9a5] bg-[#fffaf0]">
                           <Image
-                            src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.mainImage}`}
+                            src={getUploadImageUrl(item.mainImage)}
                             alt={item.title}
                             width={120}
                             height={120}

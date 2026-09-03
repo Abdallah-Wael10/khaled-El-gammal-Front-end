@@ -9,6 +9,7 @@ import Image from "next/image";
 import Footer from "@/app/components/footer/page";
 import Cart from "@/app/components/Cart/page";
 import { fadeIn, fadeUp, modalFadeScale, scaleTap, staggerContainer, staggerItem } from "@/app/lib/motion";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 
 const GalleryClient = ({ initialGallery, initialError }) => {
   const [forceFetch, setForceFetch] = useState(false);
@@ -94,7 +95,7 @@ const GalleryClient = ({ initialGallery, initialError }) => {
           animate="visible"
         >
           {galleryData.map((item, index) => {
-            const imageUrl = `${process.env.NEXT_PUBLIC_API_URL}/uploads/${item.image}`;
+            const imageUrl = getUploadImageUrl(item.image);
             return (
               <motion.button
                 type="button"

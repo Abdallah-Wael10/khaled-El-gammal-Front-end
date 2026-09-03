@@ -9,6 +9,7 @@ import Loading from "../loading/page";
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination } from "swiper/modules";
 import { fadeUp, scaleTap } from "@/app/lib/motion";
+import { getUploadImageUrl } from "@/app/utils/productImages";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
@@ -53,7 +54,7 @@ const GallerySlider = () => {
               >
                 <div className="relative aspect-[4/3] w-full overflow-hidden">
                   <Image
-                    src={`${process.env.NEXT_PUBLIC_API_URL}/uploads/${img.image}`}
+                    src={getUploadImageUrl(img.image)}
                     alt={`Gallery image ${index + 1}`}
                     fill
                     sizes="(max-width: 768px) 100vw, 350px"
