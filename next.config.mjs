@@ -8,6 +8,11 @@ function getUploadRemotePatterns() {
       pathname: "/**",
     },
     {
+      protocol: "https",
+      hostname: "media.khaledelgammal.com",
+      pathname: "/**",
+    },
+    {
       protocol: "http",
       hostname: "localhost",
       port: "5000",
