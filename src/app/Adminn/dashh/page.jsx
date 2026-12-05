@@ -31,8 +31,20 @@ const Dashboard = () => {
   const [usersCount, setUsersCount] = useState(null);
   const baseUrl = process.env.NEXT_PUBLIC_API_URL;
 
-  const { data: products = [], isLoading: loadingProducts } = useGetProductsQuery();
+  const { data: productsResponse, isLoading: loadingProducts } = useGetProductsQuery({
+    page: 1,
+    limit: 1,
+  });
+  const { data: outOfStockResponse, isLoading: loadingOutOfStock } = useGetProductsQuery({
+    page: 1,
+    limit: 1,
+    inStock: false,
+  });
   const { data: checkouts = [], isLoading: loadingCheckouts } = useGetAllCheckoutsQuery();
+
+  const productsTotal = productsResponse?.meta?.total ?? 0;
+  const outOfStockTotal = outOfStockResponse?.meta?.total ?? 0;
+  const loadingStockStats = loadingProducts || loadingOutOfStock;
 
   useEffect(() => {
     if (!token || !baseUrl) return;
@@ -54,12 +66,11 @@ const Dashboard = () => {
 
   const stats = useMemo(() => {
     const pendingOrders = checkouts.filter((order) => isOpenOrder(order.status)).length;
-    const outOfStock = products.filter((product) => !product.inStock || Number(product.stock) <= 0).length;
 
     return [
       {
         label: "Products",
-        value: loadingProducts ? "..." : products.length,
+        value: loadingProducts ? "..." : productsTotal,
         href: "/Adminn/Products",
         icon: Package,
         tone: "gold",
@@ -87,13 +98,21 @@ const Dashboard = () => {
       },
       {
         label: "Stock Alerts",
-        value: loadingProducts ? "..." : outOfStock,
+        value: loadingStockStats ? "..." : outOfStockTotal,
         href: "/Adminn/Products",
         icon: BriefcaseBusiness,
         tone: "neutral",
       },
     ];
-  }, [checkouts, loadingCheckouts, loadingProducts, products, usersCount]);
+  }, [
+    checkouts,
+    loadingCheckouts,
+    loadingProducts,
+    loadingStockStats,
+    outOfStockTotal,
+    productsTotal,
+    usersCount,
+  ]);
 
   const recentOrders = useMemo(() => {
     return [...checkouts]

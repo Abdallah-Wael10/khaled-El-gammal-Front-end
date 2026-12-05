@@ -1,4 +1,5 @@
-import ShopClient from "./ShopClient"
+import ShopClient from "./ShopClient";
+import { buildProductQueryParams, emptyProductMeta, DEFAULT_LIMIT } from "@/app/utils/productQuery";
 
 export const metadata = {
   title: "Shop | Khaled El Gamal",
@@ -22,18 +23,75 @@ export const metadata = {
   },
 };
 
-const Shop = async () => {
+function mapShopSort(price) {
+  if (price === "Low to High") return "price_asc";
+  if (price === "High to Low") return "price_desc";
+  return "newest";
+}
+
+function parseShopSearchParams(searchParams = {}) {
+  const category = typeof searchParams.category === "string" ? searchParams.category : "";
+  const price = typeof searchParams.price === "string" ? searchParams.price : "";
+  const inStock = searchParams.inStock === "true" || searchParams.inStock === "1";
+  const page = Math.max(1, Number(searchParams.page) || 1);
+
+  const apiParams = {
+    page,
+    limit: DEFAULT_LIMIT,
+    sort: mapShopSort(price),
+  };
+
+  if (category && category !== "All Products") {
+    apiParams.category = category;
+  }
+  if (inStock) {
+    apiParams.inStock = true;
+  }
+  if (price === "Discount") {
+    apiParams.discounted = true;
+  }
+
+  return {
+    filters: {
+      category: category || "All Products",
+      price,
+      inStock,
+      page,
+    },
+    apiParams,
+  };
+}
+
+const Shop = async ({ searchParams }) => {
+  const resolvedSearchParams = await searchParams;
+  const { filters, apiParams } = parseShopSearchParams(resolvedSearchParams || {});
+
   let products = [];
+  let meta = emptyProductMeta(DEFAULT_LIMIT);
   let error = null;
+
   try {
-    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/api/products`, { cache: 'no-store' });
-    if (!res.ok) throw new Error('Failed to fetch');
-    products = await res.json();
-  } catch (err) {
+    const qs = buildProductQueryParams(apiParams);
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_API_URL}/api/products?${qs}`,
+      { cache: "no-store" }
+    );
+    if (!res.ok) throw new Error("Failed to fetch");
+    const payload = await res.json();
+    products = Array.isArray(payload?.data) ? payload.data : [];
+    meta = payload?.meta || emptyProductMeta(DEFAULT_LIMIT);
+  } catch {
     error = true;
   }
 
-  return <ShopClient initialProducts={products} initialError={error} />;
+  return (
+    <ShopClient
+      initialProducts={products}
+      initialMeta={meta}
+      initialFilters={filters}
+      initialError={error}
+    />
+  );
 };
 
 export default Shop;

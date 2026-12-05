@@ -4,11 +4,6 @@ function getUploadRemotePatterns() {
   const patterns = [
     {
       protocol: "https",
-      hostname: "res.cloudinary.com",
-      pathname: "/**",
-    },
-    {
-      protocol: "https",
       hostname: "media.khaledelgammal.com",
       pathname: "/**",
     },

@@ -1,5 +1,7 @@
 import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
 import { getAuthToken } from '@/app/utils/page';
+import { buildProductQueryParams, emptyProductMeta } from '@/app/utils/productQuery';
+
 const baseUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
 export const productApi = createApi({
@@ -8,7 +10,27 @@ export const productApi = createApi({
   tagTypes: ['Product'],
   endpoints: (builder) => ({
     getProducts: builder.query({
-      query: () => `/`,
+      query: (params = {}) => {
+        const qs = buildProductQueryParams(params);
+        return qs ? `/?${qs}` : `/`;
+      },
+      transformResponse: (response) => {
+        if (Array.isArray(response)) {
+          return {
+            data: response,
+            meta: {
+              ...emptyProductMeta(response.length || 25),
+              total: response.length,
+              totalPages: response.length > 0 ? 1 : 0,
+              limit: response.length || 25,
+            },
+          };
+        }
+        return {
+          data: Array.isArray(response?.data) ? response.data : [],
+          meta: response?.meta || emptyProductMeta(),
+        };
+      },
       providesTags: ['Product'],
     }),
     getProductById: builder.query({

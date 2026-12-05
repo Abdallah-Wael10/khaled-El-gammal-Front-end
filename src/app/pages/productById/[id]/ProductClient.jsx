@@ -31,7 +31,6 @@ import { getProductImageCandidates } from "@/app/utils/productImages";
 import { getDiscountPercent, getSellingPrice, hasDiscount } from "@/app/utils/pricing";
 
 const ProductClient = ({ id }) => {
-  const { data: Products = [], isLoading: isLoadingProducts } = useGetProductsQuery();
   const dispatch = useDispatch();
   const router = useRouter();
 
@@ -75,6 +74,21 @@ const ProductClient = ({ id }) => {
       document.body.style.overflow = "";
     };
   }, [previewOpen]);
+
+  const {
+    data: relatedResponse,
+    isLoading: isLoadingProducts,
+  } = useGetProductsQuery(
+    {
+      limit: 8,
+      sort: "newest",
+      ...(product?.category ? { category: product.category } : {}),
+    },
+    { skip: !product }
+  );
+  const relatedProducts = (relatedResponse?.data || [])
+    .filter((item) => item._id !== product?._id)
+    .slice(0, 4);
 
   if (loading) return <Loading message="Loading product..." detail="Preparing product details" />;
   if (error) return <h1 className="mt-10 text-center text-red-500">{error}</h1>;
@@ -420,9 +434,7 @@ const ProductClient = ({ id }) => {
             {isLoadingProducts ? (
               <Loading variant="inline" message="Loading related items..." detail="Finding more handmade pieces" />
             ) : (
-              Products.filter((p) => p._id !== product._id)
-                .slice(0, 4)
-                .map((prod) => (
+              relatedProducts.map((prod) => (
                   <motion.div key={prod._id} variants={staggerItem}>
                     <Card
                       id={prod._id}

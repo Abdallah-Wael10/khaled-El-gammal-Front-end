@@ -4,6 +4,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { motion } from "motion/react";
 import { Edit3, ImageOff, Loader2, Package, Plus, Settings2, Tag, Trash2, Upload, X } from "lucide-react";
+import Pagination from "@/app/components/Pagination/page";
+import { DEFAULT_LIMIT, emptyProductMeta } from "@/app/utils/productQuery";
 import {
   useAddCategoryMutation,
   useDeleteCategoryMutation,
@@ -65,7 +67,40 @@ const emptyForm = {
 
 const Products = () => {
   const { checking } = useRequireAdmin();
-  const { data: products = [], isLoading, refetch } = useGetProductsQuery();
+  const [page, setPage] = useState(1);
+  const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [showInStockOnly, setShowInStockOnly] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 300);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    setPage(1);
+  }, [debouncedSearch, showInStockOnly]);
+
+  const listParams = useMemo(
+    () => ({
+      page,
+      limit: DEFAULT_LIMIT,
+      ...(debouncedSearch ? { search: debouncedSearch } : {}),
+      ...(showInStockOnly ? { inStock: true } : {}),
+    }),
+    [page, debouncedSearch, showInStockOnly]
+  );
+
+  const { data: productsResponse, isLoading, isFetching, refetch } = useGetProductsQuery(listParams);
+  const products = productsResponse?.data || [];
+  const meta = productsResponse?.meta || emptyProductMeta(DEFAULT_LIMIT);
+
+  useEffect(() => {
+    if (meta.page && meta.page !== page) {
+      setPage(meta.page);
+    }
+  }, [meta.page, page]);
+
   const { data: categories = [], isLoading: categoriesLoading, refetch: refetchCategories } = useGetCategoriesQuery();
   const [addCategory, { isLoading: addingCategory }] = useAddCategoryMutation();
   const [updateCategory, { isLoading: updatingCategory }] = useUpdateCategoryMutation();
@@ -87,8 +122,6 @@ const Products = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const [form, setForm] = useState(emptyForm);
-  const [search, setSearch] = useState("");
-  const [showInStockOnly, setShowInStockOnly] = useState(false);
   const [shippingInput, setShippingInput] = useState("");
   const [categoryInput, setCategoryInput] = useState("");
   const [editingCategoryId, setEditingCategoryId] = useState(null);
@@ -99,15 +132,6 @@ const Products = () => {
   const categoryNames = useMemo(() => categories.map((cat) => cat.name), [categories]);
   const legacyCategory =
     form.category && !categoryNames.includes(form.category) ? form.category : null;
-
-  const filteredProducts = useMemo(() => {
-    const query = search.trim().toLowerCase();
-    return products.filter((product) => {
-      const matchesSearch = !query || [product.title, product.category].some((value) => String(value || "").toLowerCase().includes(query));
-      const matchesStock = showInStockOnly ? product.inStock : true;
-      return matchesSearch && matchesStock;
-    });
-  }, [products, search, showInStockOnly]);
 
   const openModal = (product = null) => {
     setEditMode(Boolean(product));
@@ -283,14 +307,17 @@ const Products = () => {
               In stock only
             </label>
           </div>
-          <div className="whitespace-nowrap text-sm font-bold text-[#695f4c]">{filteredProducts.length} products</div>
+          <div className="whitespace-nowrap text-sm font-bold text-[#695f4c]">
+            {meta.total} product{meta.total === 1 ? "" : "s"}
+            {isFetching && !isLoading ? " · updating…" : ""}
+          </div>
         </AdminToolbar>
 
         {isLoading ? (
           <Loading variant="inline" message="Loading products..." detail="Preparing product cards" />
-        ) : filteredProducts.length > 0 ? (
+        ) : products.length > 0 ? (
           <div className="grid gap-4 p-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filteredProducts.map((product) => (
+            {products.map((product) => (
               <motion.article
                 key={product._id}
                 layout
@@ -348,6 +375,21 @@ const Products = () => {
             icon={Package}
             action={<AdminButton icon={Plus} onClick={() => openModal()}>Add product</AdminButton>}
           />
+        )}
+
+        {!isLoading && meta.total > 0 && (
+          <div className="border-t border-[#ead9a5] px-4 py-4">
+            <Pagination
+              tone="admin"
+              page={meta.page}
+              limit={meta.limit}
+              total={meta.total}
+              totalPages={meta.totalPages}
+              hasNext={meta.hasNext}
+              hasPrev={meta.hasPrev}
+              onPageChange={setPage}
+            />
+          </div>
         )}
       </AdminPanel>
 

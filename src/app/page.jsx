@@ -46,7 +46,11 @@ function ProductCardSkeleton() {
 }
 
 export default function Home() {
-  const { data: Products = [], isLoading: isLoadingProducts } = useGetProductsQuery();
+  const { data: productsResponse, isLoading: isLoadingProducts } = useGetProductsQuery({
+    limit: 12,
+    sort: "newest",
+  });
+  const Products = productsResponse?.data || [];
 
   const randomProducts = useMemo(() => {
     if (!Products.length) return [];
